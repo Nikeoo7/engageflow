@@ -1,0 +1,43 @@
+# Local development
+
+## Prerequisites
+
+- Node.js 20 or newer (`.nvmrc` pins 22)
+- pnpm 10 (`corepack enable`, then `corepack prepare pnpm@latest --activate`)
+- PostgreSQL 16 (see below)
+
+## Database
+
+The API needs two PostgreSQL databases: `engageflow` for development and `engageflow_test` for automated tests (tests delete data, so never point them at the development database).
+
+Pick one option:
+
+**A. Native install (recommended).** Install PostgreSQL 16 for your OS (macOS: Homebrew or Postgres.app; Windows: the EnterpriseDB installer; Linux: your package manager). Then create the role and databases:
+
+```sql
+CREATE ROLE engageflow WITH LOGIN PASSWORD 'engageflow' CREATEDB;
+CREATE DATABASE engageflow OWNER engageflow;
+CREATE DATABASE engageflow_test OWNER engageflow;
+```
+
+**B. Hosted free-tier PostgreSQL** (for example Neon or Supabase). Create two databases or branches and put their connection strings in `DATABASE_URL` and `TEST_DATABASE_URL`. Tests run slower over the network.
+
+**C. Docker (optional).** `docker compose up -d` starts PostgreSQL 16 with the same credentials; create the `engageflow_test` database inside it.
+
+## Setup
+
+```bash
+cp .env.example .env     # then edit if your credentials differ
+pnpm install
+```
+
+## Checks
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm format:check
+```
+
+Apps and their scripts are added in later milestones; each workspace package defines its own `dev`, `build`, `typecheck` and `test` scripts.
