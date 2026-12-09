@@ -4,13 +4,13 @@ EngageFlow is a **modular monolith** in a **pnpm monorepo**: one API process, th
 
 ## Components
 
-| Component | Path | Role |
-|---|---|---|
-| API | `apps/api` | REST endpoints, Socket.IO server, rules engine, Prisma access |
-| Dashboard | `apps/dashboard` | Agent and admin UI |
-| Demo site | `apps/demo-site` | Fake business website that generates visitor behaviour |
-| Widget | `apps/widget` | Embeddable visitor-facing script (Shadow DOM) |
-| Contracts | `packages/contracts` | Zod schemas and event types shared by all apps |
+| Component | Path                 | Role                                                          |
+| --------- | -------------------- | ------------------------------------------------------------- |
+| API       | `apps/api`           | REST endpoints, Socket.IO server, rules engine, Prisma access |
+| Dashboard | `apps/dashboard`     | Agent and admin UI                                            |
+| Demo site | `apps/demo-site`     | Fake business website that generates visitor behaviour        |
+| Widget    | `apps/widget`        | Embeddable visitor-facing script (Shadow DOM)                 |
+| Contracts | `packages/contracts` | Zod schemas and event types shared by all apps                |
 
 Only components that exist in the repository are listed under a path; the rest are added in later milestones.
 
