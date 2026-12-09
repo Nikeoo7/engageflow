@@ -41,3 +41,7 @@ pnpm format:check
 ```
 
 Apps and their scripts are added in later milestones; each workspace package defines its own `dev`, `build`, `typecheck` and `test` scripts.
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the same four checks on every push to `main` and on every pull request: format check, lint, type check and tests. A change is only ready to merge when CI is green. The pnpm version comes from the `packageManager` field in `package.json`, and the Node version from `.nvmrc`.
