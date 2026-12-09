@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 20 or newer (`.nvmrc` pins 22)
+- Node.js 22 or newer (`.nvmrc` pins 24, the current LTS line)
 - pnpm 10 (`corepack enable`, then `corepack prepare pnpm@latest --activate`)
 - PostgreSQL 16 (see below)
 

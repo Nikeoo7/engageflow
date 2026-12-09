@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "description": "Real-time customer engagement and lead conversion platform",
   "license": "MIT",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
@@ -13,5 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
   }
 }
