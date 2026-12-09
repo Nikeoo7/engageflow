@@ -1,19 +1,33 @@
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
+import { createPrismaClient } from './db/prisma.js';
 import { createLogger } from './logger.js';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
+const prisma = createPrismaClient(env.DATABASE_URL);
+
+// Fail fast: there is no point starting the server if the database is unreachable.
+try {
+  await prisma.$queryRaw`SELECT 1`;
+  logger.info('Database connection OK');
+} catch (err) {
+  logger.fatal({ err }, 'Cannot connect to the database');
+  process.exit(1);
+}
+
 const app = createApp({ logger });
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, 'API listening');
 });
 
-// Stop accepting new connections and let in-flight requests finish before exiting.
+// Stop accepting new connections, let in-flight requests finish, then close the database.
 function shutdown(signal: string): void {
   logger.info({ signal }, 'Shutting down');
-  server.close((err) => process.exit(err ? 1 : 0));
+  server.close((err) => {
+    void prisma.$disconnect().finally(() => process.exit(err ? 1 : 0));
+  });
 }
 
 process.on('SIGINT', () => shutdown('SIGINT'));

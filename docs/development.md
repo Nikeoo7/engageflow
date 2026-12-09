@@ -29,7 +29,10 @@ CREATE DATABASE engageflow_test OWNER engageflow;
 ```bash
 cp .env.example .env     # then edit if your credentials differ
 pnpm install
+pnpm --filter @engageflow/api db:migrate   # creates the tables in your development database
 ```
+
+Some packages (for example Prisma's engines) run install scripts, which pnpm blocks until you approve them with `pnpm approve-builds`. The approved list is stored in `pnpm-workspace.yaml`.
 
 ## Checks
 

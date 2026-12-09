@@ -10,3 +10,6 @@ test-results/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Generated Prisma client (created by `pnpm --filter @engageflow/api db:generate`)
+apps/api/generated/

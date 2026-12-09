@@ -13,3 +13,4 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [007](007-dev-database.md)               | Development database setup       |
 | [008](008-internal-contracts-package.md) | Contracts as an internal package |
 | [009](009-typescript-6-pin.md)           | Pin TypeScript to 6.x            |
+| [010](010-prisma-7.md)                   | Pin Prisma to 7.x                |
