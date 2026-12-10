@@ -1,0 +1,33 @@
+{
+  "name": "@engageflow/dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EngageFlow dashboard: the web app agents and admins use",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@engageflow/contracts": "workspace:*",
+    "@reduxjs/toolkit": "^2.16.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-redux": "^9.3.1",
+    "react-router": "^8.5.3"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

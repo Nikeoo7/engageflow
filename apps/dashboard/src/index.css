@@ -1,0 +1,59 @@
+:root {
+  --ink: #14212b;
+  --ink-soft: #2b3a46;
+  --paper: #f4f6f8;
+  --surface: #ffffff;
+  --line: #d9e0e6;
+  --muted: #5b6b78;
+  --brand: #2346d8;
+  --brand-strong: #1a37b0;
+  --brand-light: #7d97ff;
+  --live: #e8a100;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -37,6 +37,16 @@ pnpm --filter @engageflow/api db:migrate   # creates the tables in your developm
 
 Some packages (for example Prisma's engines) run install scripts, which pnpm blocks until you approve them with `pnpm approve-builds`. The approved list is stored in `pnpm-workspace.yaml`.
 
+## Running the apps
+
+```bash
+pnpm dev    # starts the API (http://localhost:4000) and the dashboard (http://localhost:5173)
+```
+
+Open http://localhost:5173, create an account and you land on the dashboard. The dashboard's
+address must be in the API's `CORS_ORIGINS` (the default already is). See
+[apps/dashboard/README.md](../apps/dashboard/README.md).
+
 ## Checks
 
 `pnpm test` needs the `engageflow_test` database from the Database section: API tests apply migrations to it and delete its data. See [testing](testing.md).

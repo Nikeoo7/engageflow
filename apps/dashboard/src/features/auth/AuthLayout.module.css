@@ -1,0 +1,138 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.panel {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3rem 3.5rem;
+  background: var(--ink);
+  color: #e6edf2;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.panel h2 {
+  max-width: 17ch;
+  font-size: 2.125rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.lead {
+  max-width: 38ch;
+  margin-top: 1rem;
+  color: #b9c6d0;
+}
+
+/* The three steps really are a sequence, so a connecting line is meaningful here. */
+.flow {
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 0;
+}
+
+.flow li {
+  position: relative;
+  padding: 0 0 1.5rem 2rem;
+  max-width: 34ch;
+  color: #d4dde4;
+}
+
+.flow li::before {
+  content: '';
+  position: absolute;
+  left: 0.15rem;
+  top: 0.4rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--brand-light);
+}
+
+.flow li::after {
+  content: '';
+  position: absolute;
+  left: 0.48rem;
+  top: 1.3rem;
+  bottom: 0.1rem;
+  width: 2px;
+  background: #3b4d5b;
+}
+
+.flow li:last-child {
+  padding-bottom: 0;
+}
+
+.flow li:last-child::before {
+  background: var(--live);
+}
+
+.flow li:last-child::after {
+  display: none;
+}
+
+.small {
+  font-size: 0.875rem;
+  color: #8fa0ad;
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.card h1 {
+  font-size: 1.625rem;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin-top: -0.75rem;
+  color: var(--muted);
+}
+
+.mobileBrand {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+.footer {
+  color: var(--muted);
+}
+
+@media (min-width: 56rem) {
+  .page {
+    grid-template-columns: minmax(24rem, 5fr) 6fr;
+  }
+
+  .panel {
+    display: flex;
+  }
+
+  .mobileBrand {
+    display: none;
+  }
+}
