@@ -56,6 +56,26 @@ No body. Reads the `refresh_token` cookie, which the browser sends automatically
 Revokes the login the cookie belongs to and clears the cookie. Always returns `204`, even if
 nobody was logged in.
 
+## Workspaces
+
+Everything under `/workspaces/:workspaceId` needs a bearer token **and** membership of that
+workspace. Roles rank `OWNER` > `ADMIN` > `AGENT`, and the role is read from the database on
+every request, so a promotion or removal applies immediately.
+
+| Situation                                           | Response          |
+| --------------------------------------------------- | ----------------- |
+| No or invalid access token                          | `401`             |
+| Not a member, workspace missing or id is not a UUID | `404` (identical) |
+| Member, but the role is too low for this endpoint   | `403`             |
+
+### `GET /workspaces/:workspaceId`
+
+Any member. Returns `{ id, name, role, createdAt }`, where `role` is the caller's own role.
+
+### `GET /workspaces/:workspaceId/members`
+
+`ADMIN` or `OWNER`. Returns `{ members: [{ userId, name, email, role }] }`.
+
 ## Tokens at a glance
 
 |               | Access token                   | Refresh token                    |

@@ -7,6 +7,9 @@ import { createRefreshCookie } from './modules/auth/refresh-cookie.js';
 import { RefreshTokenRepository } from './modules/auth/refresh-token.repository.js';
 import type { PasswordHasher } from './modules/auth/password-hasher.js';
 import type { TokenService } from './modules/auth/token-service.js';
+import { WorkspaceRepository } from './modules/workspaces/workspace.repository.js';
+import { createWorkspaceRouter } from './modules/workspaces/workspace.routes.js';
+import { WorkspaceService } from './modules/workspaces/workspace.service.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import type { Logger } from './logger.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/error-handler.js';
@@ -47,11 +50,14 @@ export function createApp({
     tokenService,
   );
 
+  const workspaceService = new WorkspaceService(new WorkspaceRepository(prisma));
+
   app.use(healthRouter);
   app.use(
     '/auth',
     createAuthRouter(authService, tokenService, createRefreshCookie({ secure: secureCookies })),
   );
+  app.use('/workspaces', createWorkspaceRouter(workspaceService, tokenService));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
