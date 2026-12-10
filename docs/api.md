@@ -42,4 +42,29 @@ Requires a bearer token. Returns `{ user, memberships }`.
 
 - `401 UNAUTHENTICATED` for a missing, invalid or expired token, or a deleted user.
 
-Access tokens last 15 minutes. Refresh and logout arrive in task 2.3b.
+### `POST /auth/refresh`
+
+No body. Reads the `refresh_token` cookie, which the browser sends automatically.
+
+- `200` returns `{ user, memberships, accessToken }` and sets a new refresh cookie. The old
+  refresh token stops working (rotation).
+- `401 UNAUTHENTICATED` if the cookie is missing, unknown, expired or already used. Using a
+  token twice revokes every token from that login, and the cookie is cleared.
+
+### `POST /auth/logout`
+
+Revokes the login the cookie belongs to and clears the cookie. Always returns `204`, even if
+nobody was logged in.
+
+## Tokens at a glance
+
+|               | Access token                   | Refresh token                    |
+| ------------- | ------------------------------ | -------------------------------- |
+| Lifetime      | 15 minutes                     | 30 days                          |
+| Format        | JWT (HS256)                    | 256 random bits, base64url       |
+| Sent as       | `Authorization: Bearer` header | `refresh_token` httpOnly cookie  |
+| Stored by API | no                             | SHA-256 hash in `refresh_tokens` |
+| Revocable     | no (expires on its own)        | yes (per login, via family id)   |
+
+The cookie is limited to `/auth`. In production it is `Secure; SameSite=None` because the
+dashboard and API are on different sites. In development it is `SameSite=Lax`.

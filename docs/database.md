@@ -4,19 +4,21 @@ PostgreSQL is the source of truth. The schema is defined in `apps/api/prisma/sch
 
 ## Tables
 
-| Table         | Purpose                                                              |
-| ------------- | -------------------------------------------------------------------- |
-| `workspaces`  | One row per business that uses EngageFlow                            |
-| `users`       | A person who can log in (`email` unique, `password_hash`, `name`)    |
-| `memberships` | Links a user to a workspace with a role: `OWNER`, `ADMIN` or `AGENT` |
+| Table            | Purpose                                                              |
+| ---------------- | -------------------------------------------------------------------- |
+| `workspaces`     | One row per business that uses EngageFlow                            |
+| `users`          | A person who can log in (`email` unique, `password_hash`, `name`)    |
+| `memberships`    | Links a user to a workspace with a role: `OWNER`, `ADMIN` or `AGENT` |
+| `refresh_tokens` | Hashed refresh tokens; `family_id` groups the tokens of one login    |
 
-More tables (sessions, events, rules, leads, conversations, messages) are added in later milestones, each with its own migration.
+More tables (events, rules, leads, conversations, messages) are added in later milestones, each with its own migration.
 
 ## Relationships and rules
 
 - A user can belong to several workspaces; a workspace has several users. `memberships` is the link table.
 - `(user_id, workspace_id)` is unique, so a user has exactly one role per workspace.
 - Deleting a workspace or a user deletes their memberships (`ON DELETE CASCADE`). Deleting a membership never deletes the user.
+- `refresh_tokens` stores only the SHA-256 hash of each token. A token is single-use (`used_at`), and a whole login can be cut off at once (`revoked_at` on every row of a `family_id`). Deleting a user deletes their tokens.
 - Emails are stored lower-cased by the application, so the unique constraint on `email` is effectively case-insensitive.
 
 ## Conventions
@@ -42,3 +44,4 @@ pnpm --filter @engageflow/api db:deploy     # apply existing migrations (CI, pro
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
 | `init`                  | Created `workspaces`, `users`, `memberships` and the `Role` enum                                    |
 | `created_at_snake_case` | Renamed `createdAt` columns to `created_at` (a hand-written `RENAME COLUMN`, so no data is dropped) |
+| `refresh_tokens`        | Created `refresh_tokens` (token hash, family, expiry, used and revoked timestamps)                  |

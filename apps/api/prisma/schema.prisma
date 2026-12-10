@@ -25,12 +25,13 @@ model Workspace {
 
 /// A person who can log in. Emails are stored lower-cased by the application.
 model User {
-  id           String       @id @default(uuid(7)) @db.Uuid
-  email        String       @unique
-  passwordHash String       @map("password_hash")
-  name         String
-  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  memberships  Membership[]
+  id            String         @id @default(uuid(7)) @db.Uuid
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  name          String
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  memberships   Membership[]
+  refreshTokens RefreshToken[]
 
   @@map("users")
 }
@@ -48,4 +49,23 @@ model Membership {
   @@unique([userId, workspaceId])
   @@index([workspaceId])
   @@map("memberships")
+}
+
+/// One refresh token. Only its SHA-256 hash is stored. Tokens from one login share a familyId,
+/// so reuse of an old token can revoke the whole family.
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// Set when the token was exchanged for a new one. Presenting it again means theft.
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
 }

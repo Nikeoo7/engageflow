@@ -23,6 +23,7 @@ const app = createApp({
   prisma,
   passwordHasher: createScryptHasher(),
   tokenService: new TokenService(env.JWT_ACCESS_SECRET),
+  secureCookies: env.NODE_ENV === 'production',
 });
 
 const server = app.listen(env.PORT, () => {

@@ -16,3 +16,4 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [010](010-prisma-7.md)                   | Pin Prisma to 7.x                |
 | [011](011-scrypt-password-hashing.md)    | Hash passwords with scrypt       |
 | [012](012-access-tokens.md)              | Short-lived HS256 access tokens  |
+| [013](013-refresh-token-rotation.md)     | Refresh tokens with rotation     |

@@ -3,6 +3,8 @@ import type { PrismaClient } from './db/prisma.js';
 import { AuthRepository } from './modules/auth/auth.repository.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import { createRefreshCookie } from './modules/auth/refresh-cookie.js';
+import { RefreshTokenRepository } from './modules/auth/refresh-token.repository.js';
 import type { PasswordHasher } from './modules/auth/password-hasher.js';
 import type { TokenService } from './modules/auth/token-service.js';
 import { healthRouter } from './modules/health/health.routes.js';
@@ -15,6 +17,8 @@ export interface AppDependencies {
   prisma: PrismaClient;
   passwordHasher: PasswordHasher;
   tokenService: TokenService;
+  /** True in production: the refresh cookie then needs `Secure` and `SameSite=None`. */
+  secureCookies: boolean;
 }
 
 /**
@@ -28,6 +32,7 @@ export function createApp({
   prisma,
   passwordHasher,
   tokenService,
+  secureCookies,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -35,10 +40,18 @@ export function createApp({
   app.use(requestLogger(logger));
   app.use(express.json({ limit: '100kb' }));
 
-  const authService = new AuthService(new AuthRepository(prisma), passwordHasher, tokenService);
+  const authService = new AuthService(
+    new AuthRepository(prisma),
+    new RefreshTokenRepository(prisma),
+    passwordHasher,
+    tokenService,
+  );
 
   app.use(healthRouter);
-  app.use('/auth', createAuthRouter(authService, tokenService));
+  app.use(
+    '/auth',
+    createAuthRouter(authService, tokenService, createRefreshCookie({ secure: secureCookies })),
+  );
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
