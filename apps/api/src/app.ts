@@ -1,4 +1,6 @@
+import cors from 'cors';
 import express, { type Express } from 'express';
+import helmet from 'helmet';
 import type { PrismaClient } from './db/prisma.js';
 import { AuthRepository } from './modules/auth/auth.repository.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
@@ -22,6 +24,8 @@ export interface AppDependencies {
   tokenService: TokenService;
   /** True in production: the refresh cookie then needs `Secure` and `SameSite=None`. */
   secureCookies: boolean;
+  /** Dashboard origins allowed to call the API from a browser. */
+  corsOrigins: string[];
 }
 
 /**
@@ -36,10 +40,14 @@ export function createApp({
   passwordHasher,
   tokenService,
   secureCookies,
+  corsOrigins,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
 
+  app.use(helmet());
+  // `credentials: true` lets the browser send and receive the refresh cookie.
+  app.use(cors({ origin: corsOrigins, credentials: true, maxAge: 600 }));
   app.use(requestLogger(logger));
   app.use(express.json({ limit: '100kb' }));
 
@@ -55,7 +63,12 @@ export function createApp({
   app.use(healthRouter);
   app.use(
     '/auth',
-    createAuthRouter(authService, tokenService, createRefreshCookie({ secure: secureCookies })),
+    createAuthRouter(
+      authService,
+      tokenService,
+      createRefreshCookie({ secure: secureCookies }),
+      corsOrigins,
+    ),
   );
   app.use('/workspaces', createWorkspaceRouter(workspaceService, tokenService));
 

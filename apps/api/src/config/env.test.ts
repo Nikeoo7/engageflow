@@ -13,6 +13,7 @@ describe('loadEnv', () => {
       LOG_LEVEL: 'info',
       DATABASE_URL,
       JWT_ACCESS_SECRET,
+      CORS_ORIGINS: ['http://localhost:5173'],
     });
   });
 
@@ -48,5 +49,23 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...valid, JWT_ACCESS_SECRET: 'change-me' })).toThrow(
       /JWT_ACCESS_SECRET/,
     );
+  });
+
+  it('splits CORS_ORIGINS into a list and trims spaces', () => {
+    const env = loadEnv({
+      ...valid,
+      CORS_ORIGINS: 'https://app.example.com, http://localhost:5173',
+    });
+    expect(env.CORS_ORIGINS).toEqual(['https://app.example.com', 'http://localhost:5173']);
+  });
+
+  it('rejects a CORS origin with a trailing slash or a path', () => {
+    expect(() => loadEnv({ ...valid, CORS_ORIGINS: 'https://app.example.com/' })).toThrow(
+      /CORS_ORIGINS/,
+    );
+  });
+
+  it('rejects an empty CORS_ORIGINS', () => {
+    expect(() => loadEnv({ ...valid, CORS_ORIGINS: '' })).toThrow(/CORS_ORIGINS/);
   });
 });

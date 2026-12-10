@@ -24,6 +24,7 @@ const app = createApp({
   passwordHasher: createScryptHasher(),
   tokenService: new TokenService(env.JWT_ACCESS_SECRET),
   secureCookies: env.NODE_ENV === 'production',
+  corsOrigins: env.CORS_ORIGINS,
 });
 
 const server = app.listen(env.PORT, () => {

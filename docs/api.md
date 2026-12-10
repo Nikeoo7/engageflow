@@ -7,6 +7,12 @@ Base URL in development: `http://localhost:4000`. Errors always use the shared s
 
 `GET /health` returns `{ "status": "ok", "time": "<ISO date>" }`.
 
+## Browser access
+
+Browsers may call the API only from origins listed in `CORS_ORIGINS`. Cookies are allowed
+(`credentials: true`). A POST under `/auth` from any other origin returns `403 FORBIDDEN`.
+Requests without an `Origin` header, such as curl, are not affected.
+
 ## Auth
 
 Auth responses send `Cache-Control: no-store`. Send the access token as

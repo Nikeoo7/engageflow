@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+// An origin is scheme + host + port with no path, e.g. https://app.example.com
+const originSchema = z
+  .url()
+  .refine(
+    (value) => new URL(value).origin === value,
+    'must be an origin such as https://app.example.com (no path or trailing slash)',
+  );
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
@@ -7,6 +15,17 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   // HS256 needs a long random key; 32+ characters stops weak placeholder values.
   JWT_ACCESS_SECRET: z.string().min(32),
+  // Comma-separated list of dashboard origins allowed to call the API from a browser.
+  CORS_ORIGINS: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(originSchema).min(1)),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -6,6 +6,7 @@ import {
   registerRequestSchema,
 } from '@engageflow/contracts';
 import { AppError } from '../../shared/errors.js';
+import { requireAllowedOrigin } from '../../shared/http/allowed-origin.js';
 import { createRequireAuth, getAuth } from './auth.middleware.js';
 import type { AuthService } from './auth.service.js';
 import type { RefreshCookie } from './refresh-cookie.js';
@@ -21,10 +22,13 @@ export function createAuthRouter(
   service: AuthService,
   tokens: TokenService,
   cookie: RefreshCookie,
+  allowedOrigins: readonly string[],
 ): Router {
   const router = Router();
   const requireAuth = createRequireAuth(tokens);
   router.use(noStore);
+  // Browsers from other sites must not be able to trigger login, refresh or logout.
+  router.use(requireAllowedOrigin(allowedOrigins));
 
   // Express 5 forwards rejected promises from async handlers to the error handler.
   router.post('/register', async (req, res) => {
