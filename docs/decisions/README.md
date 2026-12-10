@@ -14,3 +14,5 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [008](008-internal-contracts-package.md) | Contracts as an internal package |
 | [009](009-typescript-6-pin.md)           | Pin TypeScript to 6.x            |
 | [010](010-prisma-7.md)                   | Pin Prisma to 7.x                |
+| [011](011-scrypt-password-hashing.md)    | Hash passwords with scrypt       |
+| [012](012-access-tokens.md)              | Short-lived HS256 access tokens  |

@@ -28,6 +28,8 @@ CREATE DATABASE engageflow_test OWNER engageflow;
 
 ```bash
 cp .env.example .env     # then edit if your credentials differ
+# set JWT_ACCESS_SECRET to a real secret (32+ characters), for example:
+#   openssl rand -base64 48
 pnpm install
 pnpm --filter @engageflow/api db:migrate   # creates the tables in your development database
 ```

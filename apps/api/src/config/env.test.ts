@@ -2,15 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { loadEnv } from './env.js';
 
 const DATABASE_URL = 'postgresql://user:pass@localhost:5432/engageflow';
-const valid = { DATABASE_URL };
+const JWT_ACCESS_SECRET = 'a-test-secret-that-is-at-least-32-chars-long';
+const valid = { DATABASE_URL, JWT_ACCESS_SECRET };
 
 describe('loadEnv', () => {
-  it('applies defaults for everything except DATABASE_URL', () => {
+  it('applies defaults for everything except the required values', () => {
     expect(loadEnv(valid)).toEqual({
       NODE_ENV: 'development',
       PORT: 4000,
       LOG_LEVEL: 'info',
       DATABASE_URL,
+      JWT_ACCESS_SECRET,
     });
   });
 
@@ -31,10 +33,20 @@ describe('loadEnv', () => {
   });
 
   it('requires DATABASE_URL', () => {
-    expect(() => loadEnv({})).toThrow(/DATABASE_URL/);
+    expect(() => loadEnv({ JWT_ACCESS_SECRET })).toThrow(/DATABASE_URL/);
   });
 
   it('rejects a DATABASE_URL that is not a URL', () => {
-    expect(() => loadEnv({ DATABASE_URL: 'not a url' })).toThrow(/DATABASE_URL/);
+    expect(() => loadEnv({ ...valid, DATABASE_URL: 'not a url' })).toThrow(/DATABASE_URL/);
+  });
+
+  it('requires JWT_ACCESS_SECRET', () => {
+    expect(() => loadEnv({ DATABASE_URL })).toThrow(/JWT_ACCESS_SECRET/);
+  });
+
+  it('rejects a JWT_ACCESS_SECRET shorter than 32 characters', () => {
+    expect(() => loadEnv({ ...valid, JWT_ACCESS_SECRET: 'change-me' })).toThrow(
+      /JWT_ACCESS_SECRET/,
+    );
   });
 });

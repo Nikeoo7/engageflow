@@ -1,21 +1,44 @@
 import express, { type Express } from 'express';
+import type { PrismaClient } from './db/prisma.js';
+import { AuthRepository } from './modules/auth/auth.repository.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { AuthService } from './modules/auth/auth.service.js';
+import type { PasswordHasher } from './modules/auth/password-hasher.js';
+import type { TokenService } from './modules/auth/token-service.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import type { Logger } from './logger.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/error-handler.js';
 import { requestLogger } from './shared/http/request-logger.js';
 
+export interface AppDependencies {
+  logger: Logger;
+  prisma: PrismaClient;
+  passwordHasher: PasswordHasher;
+  tokenService: TokenService;
+}
+
 /**
  * Builds the Express app without starting it, so tests can call it directly.
+ * All dependencies are passed in (the "composition root" is server.ts), which
+ * lets tests swap in a cheaper password hasher or a test database.
  * Order matters: logging first, body parsing, routes, then not-found and errors last.
  */
-export function createApp({ logger }: { logger: Logger }): Express {
+export function createApp({
+  logger,
+  prisma,
+  passwordHasher,
+  tokenService,
+}: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
 
   app.use(requestLogger(logger));
   app.use(express.json({ limit: '100kb' }));
 
+  const authService = new AuthService(new AuthRepository(prisma), passwordHasher, tokenService);
+
   app.use(healthRouter);
+  app.use('/auth', createAuthRouter(authService, tokenService));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

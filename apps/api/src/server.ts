@@ -2,6 +2,8 @@ import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createPrismaClient } from './db/prisma.js';
 import { createLogger } from './logger.js';
+import { createScryptHasher } from './modules/auth/password-hasher.js';
+import { TokenService } from './modules/auth/token-service.js';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
@@ -16,7 +18,12 @@ try {
   process.exit(1);
 }
 
-const app = createApp({ logger });
+const app = createApp({
+  logger,
+  prisma,
+  passwordHasher: createScryptHasher(),
+  tokenService: new TokenService(env.JWT_ACCESS_SECRET),
+});
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, 'API listening');

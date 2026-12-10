@@ -1,10 +1,16 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { apiErrorResponseSchema, healthResponseSchema } from '@engageflow/contracts';
-import { createApp } from './app.js';
-import { createLogger } from './logger.js';
+import { createTestPrisma } from './test/db.js';
+import { createTestApp } from './test/app.js';
 
-const app = createApp({ logger: createLogger('silent') });
+// These tests never touch the database, but the app needs a client to be built.
+const prisma = createTestPrisma();
+const app = createTestApp(prisma);
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 describe('GET /health', () => {
   it('returns status ok in the shared contract shape', async () => {
