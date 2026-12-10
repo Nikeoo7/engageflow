@@ -17,7 +17,7 @@ enum Role {
 model Workspace {
   id          String       @id @default(uuid(7)) @db.Uuid
   name        String
-  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   memberships Membership[]
 
   @@map("workspaces")
@@ -29,7 +29,7 @@ model User {
   email        String       @unique
   passwordHash String       @map("password_hash")
   name         String
-  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   memberships  Membership[]
 
   @@map("users")
@@ -41,7 +41,7 @@ model Membership {
   userId      String    @map("user_id") @db.Uuid
   workspaceId String    @map("workspace_id") @db.Uuid
   role        Role
-  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 

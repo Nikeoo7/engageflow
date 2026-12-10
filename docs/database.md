@@ -35,3 +35,10 @@ pnpm --filter @engageflow/api db:generate   # generate the Prisma client
 pnpm --filter @engageflow/api db:migrate    # create and apply a development migration
 pnpm --filter @engageflow/api db:deploy     # apply existing migrations (CI, production)
 ```
+
+## Migration history
+
+| Migration               | What it did                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `init`                  | Created `workspaces`, `users`, `memberships` and the `Role` enum                                    |
+| `created_at_snake_case` | Renamed `createdAt` columns to `created_at` (a hand-written `RENAME COLUMN`, so no data is dropped) |

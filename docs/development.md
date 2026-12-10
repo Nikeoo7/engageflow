@@ -36,6 +36,8 @@ Some packages (for example Prisma's engines) run install scripts, which pnpm blo
 
 ## Checks
 
+`pnpm test` needs the `engageflow_test` database from the Database section: API tests apply migrations to it and delete its data. See [testing](testing.md).
+
 ```bash
 pnpm lint
 pnpm typecheck
