@@ -21,11 +21,13 @@ try {
   process.exit(1);
 }
 
+const tokenService = new TokenService(env.JWT_ACCESS_SECRET);
+
 const app = createApp({
   logger,
   prisma,
   passwordHasher: createScryptHasher(),
-  tokenService: new TokenService(env.JWT_ACCESS_SECRET),
+  tokenService,
   secureCookies: env.NODE_ENV === 'production',
   corsOrigins: env.CORS_ORIGINS,
   authRateLimits: DEFAULT_AUTH_RATE_LIMITS,
@@ -34,7 +36,7 @@ const app = createApp({
 
 // Express and Socket.IO share one HTTP server and one port.
 const httpServer = createServer(app);
-const realtime = createRealtime(httpServer, { prisma, logger });
+const realtime = createRealtime(httpServer, { prisma, logger, tokenService });
 
 httpServer.listen(env.PORT, () => {
   logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, 'API listening');

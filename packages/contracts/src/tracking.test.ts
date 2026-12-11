@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  agentHandshakeSchema,
   HEARTBEAT_INTERVAL_MS,
   IDLE_AFTER_MS,
   PRESENCE_TIMEOUT_MS,
@@ -92,5 +93,20 @@ describe('timing constants', () => {
 
   it('detect idleness before a visitor would be considered gone', () => {
     expect(IDLE_AFTER_MS).toBeLessThan(PRESENCE_TIMEOUT_MS);
+  });
+});
+
+describe('agentHandshakeSchema', () => {
+  it('accepts a token and a workspace id', () => {
+    expect(agentHandshakeSchema.safeParse({ accessToken: 'abc', workspaceId: ID }).success).toBe(
+      true,
+    );
+  });
+
+  it('rejects a missing token or a workspace id that is not a uuid', () => {
+    expect(agentHandshakeSchema.safeParse({ workspaceId: ID }).success).toBe(false);
+    expect(agentHandshakeSchema.safeParse({ accessToken: 'abc', workspaceId: '1' }).success).toBe(
+      false,
+    );
   });
 });

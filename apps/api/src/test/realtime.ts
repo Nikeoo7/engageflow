@@ -5,6 +5,8 @@ import type { PrismaClient } from '../db/prisma.js';
 import { createLogger } from '../logger.js';
 import type { EventLimit } from '../modules/tracking/event-limiter.js';
 import type { TrackingPublisher } from '../modules/tracking/tracking.service.js';
+import { TokenService } from '../modules/auth/token-service.js';
+import { TEST_JWT_SECRET } from './app.js';
 import { createRealtime } from '../realtime/create-realtime.js';
 
 /** A publisher that writes down what it was told, so tests can check the announcements. */
@@ -25,14 +27,20 @@ export function createRecordingPublisher() {
 /** Starts the real Socket.IO server on a free port. A short grace period keeps tests fast. */
 export async function startTestRealtime(
   prisma: PrismaClient,
-  options: { disconnectGraceMs?: number; eventLimit?: EventLimit } = {},
+  options: {
+    disconnectGraceMs?: number;
+    eventLimit?: EventLimit;
+    /** Use the real publisher, so /agent sockets receive updates. Otherwise they are only recorded. */
+    broadcast?: boolean;
+  } = {},
 ) {
   const httpServer = createServer();
   const recorder = createRecordingPublisher();
   const realtime = createRealtime(httpServer, {
     prisma,
     logger: createLogger('silent'),
-    publisher: recorder.publisher,
+    tokenService: new TokenService(TEST_JWT_SECRET),
+    ...(options.broadcast ? {} : { publisher: recorder.publisher }),
     disconnectGraceMs: options.disconnectGraceMs ?? 50,
     eventLimit: options.eventLimit,
   });

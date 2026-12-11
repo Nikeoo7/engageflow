@@ -78,3 +78,14 @@ export const visitorLeftEventSchema = defineEvent(
   'visitor.left',
   z.object({ sessionId: z.uuid() }),
 );
+
+// The dashboard's side of the real-time connection (namespace `/agent`).
+
+/** What the dashboard sends when it opens its socket. */
+export const agentHandshakeSchema = z.object({
+  /** The same short-lived access token used for REST calls. */
+  accessToken: z.string().min(1),
+  /** The workspace whose visitors this dashboard wants to watch. */
+  workspaceId: z.uuid(),
+});
+export type AgentHandshake = z.infer<typeof agentHandshakeSchema>;

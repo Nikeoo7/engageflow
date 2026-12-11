@@ -104,3 +104,9 @@ Any member. Returns `{ id, name, role, createdAt }`, where `role` is the caller'
 
 The cookie is limited to `/auth`. In production it is `Secure; SameSite=None` because the
 dashboard and API are on different sites. In development it is `SameSite=Lax`.
+
+## GET /workspaces/:workspaceId/visitors/live
+
+Any member. Returns `{ visitors: LiveVisitor[] }`: visits that have not ended and were seen in the
+last 45 seconds, newest activity first (at most 200). Live changes arrive over the `/agent` socket,
+see [real-time protocol](realtime.md).
