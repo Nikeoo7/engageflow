@@ -19,6 +19,9 @@ More tables (events, rules, leads, conversations, messages) are added in later m
 - `(user_id, workspace_id)` is unique, so a user has exactly one role per workspace.
 - Deleting a workspace or a user deletes their memberships (`ON DELETE CASCADE`). Deleting a membership never deletes the user.
 - `refresh_tokens` stores only the SHA-256 hash of each token. A token is single-use (`used_at`), and a whole login can be cut off at once (`revoked_at` on every row of a `family_id`). Deleting a user deletes their tokens.
+- `workspaces.public_key` is the identifier embedded in the tracking snippet. It is public and grants nothing.
+- Ids made by the browser (`anonymous_id`, `client_session_id`, `client_event_id`) are **never primary keys**. Each is unique only together with `workspace_id`, so one workspace cannot collide with another. A repeated `(workspace_id, client_event_id)` is ignored, which makes retries safe.
+- A session is live while `ended_at` is empty and `last_seen_at` is recent. Heartbeats only update `last_seen_at`; they are not stored as events.
 - Emails are stored lower-cased by the application, so the unique constraint on `email` is effectively case-insensitive.
 
 ## Conventions
@@ -40,8 +43,9 @@ pnpm --filter @engageflow/api db:deploy     # apply existing migrations (CI, pro
 
 ## Migration history
 
-| Migration               | What it did                                                                                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `init`                  | Created `workspaces`, `users`, `memberships` and the `Role` enum                                    |
-| `created_at_snake_case` | Renamed `createdAt` columns to `created_at` (a hand-written `RENAME COLUMN`, so no data is dropped) |
-| `refresh_tokens`        | Created `refresh_tokens` (token hash, family, expiry, used and revoked timestamps)                  |
+| Migration               | What it did                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `init`                  | Created `workspaces`, `users`, `memberships` and the `Role` enum                                      |
+| `created_at_snake_case` | Renamed `createdAt` columns to `created_at` (a hand-written `RENAME COLUMN`, so no data is dropped)   |
+| `refresh_tokens`        | Created `refresh_tokens` (token hash, family, expiry, used and revoked timestamps)                    |
+| `tracking`              | Added `workspaces.public_key` (backfilled) and the `visitors`, `visitor_sessions` and `events` tables |

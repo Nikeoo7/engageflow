@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { generatePublicKey } from '../shared/ids.js';
 import { createTestPrisma, resetDatabase } from '../test/db.js';
 
 const prisma = createTestPrisma();
@@ -18,7 +19,7 @@ function createUser(email = 'agent@example.com') {
 }
 
 function createWorkspace(name = 'Acme') {
-  return prisma.workspace.create({ data: { name } });
+  return prisma.workspace.create({ data: { name, publicKey: generatePublicKey() } });
 }
 
 describe('database schema', () => {

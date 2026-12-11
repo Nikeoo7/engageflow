@@ -2,6 +2,7 @@ import type { Prisma } from '../../../generated/prisma/client.js';
 import type { PrismaClient } from '../../db/prisma.js';
 import { isUniqueViolation } from '../../db/errors.js';
 import { AppError } from '../../shared/errors.js';
+import { generatePublicKey } from '../../shared/ids.js';
 
 const withMemberships = {
   memberships: { include: { workspace: true }, orderBy: { createdAt: 'asc' } },
@@ -27,7 +28,12 @@ export class AuthRepository {
           email: input.email,
           passwordHash: input.passwordHash,
           memberships: {
-            create: { role: 'OWNER', workspace: { create: { name: input.workspaceName } } },
+            create: {
+              role: 'OWNER',
+              workspace: {
+                create: { name: input.workspaceName, publicKey: generatePublicKey() },
+              },
+            },
           },
         },
         include: withMemberships,

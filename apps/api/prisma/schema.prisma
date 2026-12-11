@@ -15,10 +15,15 @@ enum Role {
 
 /// One business that uses EngageFlow. Every other business table carries a workspaceId.
 model Workspace {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  name        String
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  memberships Membership[]
+  id              String           @id @default(uuid(7)) @db.Uuid
+  name            String
+  /// Public identifier embedded in the tracking snippet. Not a secret: it only says which workspace a widget reports to.
+  publicKey       String           @unique @map("public_key")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  memberships     Membership[]
+  visitors        Visitor[]
+  visitorSessions VisitorSession[]
+  events          Event[]
 
   @@map("workspaces")
 }
@@ -68,4 +73,71 @@ model RefreshToken {
   @@index([userId])
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+enum EventType {
+  PAGE_VIEW
+  CLICK
+}
+
+/// An anonymous browser that visited a workspace's site. `anonymousId` is made by the widget, so it is
+/// unique only within one workspace.
+model Visitor {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  workspaceId String           @map("workspace_id") @db.Uuid
+  anonymousId String           @map("anonymous_id") @db.Uuid
+  firstSeenAt DateTime         @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt  DateTime         @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sessions    VisitorSession[]
+
+  @@unique([workspaceId, anonymousId])
+  @@map("visitors")
+}
+
+/// One visit (one browser tab). A session is "live" while it has no `endedAt` and a recent `lastSeenAt`.
+model VisitorSession {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  workspaceId      String    @map("workspace_id") @db.Uuid
+  visitorId        String    @map("visitor_id") @db.Uuid
+  clientSessionId  String    @map("client_session_id") @db.Uuid
+  startedAt        DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  lastSeenAt       DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz(3)
+  currentPath      String?   @map("current_path")
+  currentPathSince DateTime? @map("current_path_since") @db.Timestamptz(3)
+  isIdle           Boolean   @default(false) @map("is_idle")
+  userAgent        String?   @map("user_agent")
+  referrer         String?
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  visitor          Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  events           Event[]
+
+  @@unique([workspaceId, clientSessionId])
+  @@index([workspaceId, lastSeenAt])
+  @@index([visitorId])
+  @@map("visitor_sessions")
+}
+
+/// Something a visitor did. `clientEventId` is made by the widget; the unique pair makes retries safe.
+/// Heartbeats are not stored here, they only update the session's `lastSeenAt`.
+model Event {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  workspaceId   String         @map("workspace_id") @db.Uuid
+  sessionId     String         @map("session_id") @db.Uuid
+  clientEventId String         @map("client_event_id") @db.Uuid
+  type          EventType
+  path          String
+  /// Extra details, for example the tag and label of a click.
+  data          Json?
+  /// The widget's clock. Informational only, never used for ordering decisions.
+  sentAt        DateTime       @map("sent_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  session       VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, clientEventId])
+  @@index([sessionId, createdAt])
+  @@index([workspaceId, createdAt])
+  @@map("events")
 }
