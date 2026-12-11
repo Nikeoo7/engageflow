@@ -21,6 +21,12 @@ Only components that exist in the repository are listed under a path; the rest a
 3. **Contracts are shared.** The API, dashboard and widget import the same Zod schemas, so a contract change breaks the build instead of production.
 4. **Tenant isolation lives in one place.** Every table carries `workspaceId`, and only repository classes touch Prisma, always scoped by workspace.
 
+## Real-time
+
+Socket.IO shares the API's HTTP server. The widget connects to the `/visitor` namespace and the
+dashboard will use `/agent`. A gateway translates Socket.IO messages, a service holds the rules,
+and a repository talks to PostgreSQL. See [real-time protocol](realtime.md).
+
 ## Backend module layout
 
 Each module under `apps/api/src/modules/<name>` has `routes`, `service`, `repository` and `schemas`. Modules call each other through services, never through another module's repository.

@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createPrismaClient } from './db/prisma.js';
@@ -5,6 +6,7 @@ import { createLogger } from './logger.js';
 import { DEFAULT_AUTH_RATE_LIMITS } from './modules/auth/auth.rate-limits.js';
 import { createScryptHasher } from './modules/auth/password-hasher.js';
 import { TokenService } from './modules/auth/token-service.js';
+import { createRealtime } from './realtime/create-realtime.js';
 
 const env = loadEnv();
 const logger = createLogger(env.LOG_LEVEL);
@@ -30,16 +32,24 @@ const app = createApp({
   trustProxy: env.TRUST_PROXY,
 });
 
-const server = app.listen(env.PORT, () => {
+// Express and Socket.IO share one HTTP server and one port.
+const httpServer = createServer(app);
+const realtime = createRealtime(httpServer, { prisma, logger });
+
+httpServer.listen(env.PORT, () => {
   logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, 'API listening');
 });
 
-// Stop accepting new connections, let in-flight requests finish, then close the database.
+// Close sockets and stop accepting connections, then close the database.
 function shutdown(signal: string): void {
   logger.info({ signal }, 'Shutting down');
-  server.close((err) => {
-    void prisma.$disconnect().finally(() => process.exit(err ? 1 : 0));
-  });
+  realtime.close().then(
+    () => void prisma.$disconnect().finally(() => process.exit(0)),
+    (err: unknown) => {
+      logger.error({ err }, 'Error while shutting down');
+      void prisma.$disconnect().finally(() => process.exit(1));
+    },
+  );
 }
 
 process.on('SIGINT', () => shutdown('SIGINT'));
