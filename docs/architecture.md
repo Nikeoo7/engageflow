@@ -27,6 +27,11 @@ Socket.IO shares the API's HTTP server. The widget connects to the `/visitor` na
 dashboard will use `/agent`. A gateway translates Socket.IO messages, a service holds the rules,
 and a repository talks to PostgreSQL. See [real-time protocol](realtime.md).
 
+## Widget and demo site
+
+`apps/widget` builds the script customers embed. `apps/demo-site` is a made-up shop that embeds
+it so tracking can be tried locally. See [tracking widget](widget.md).
+
 ## Backend module layout
 
 Each module under `apps/api/src/modules/<name>` has `routes`, `service`, `repository` and `schemas`. Modules call each other through services, never through another module's repository.

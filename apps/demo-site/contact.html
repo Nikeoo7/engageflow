@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact · Lumen Lamps</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/">Lumen Lamps</a>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/pricing.html">Pricing</a>
+        <a href="/contact.html">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Contact</h1>
+      <form onsubmit="return false;">
+        <label>Your email <input type="email" name="email" /></label>
+        <input class="button" type="submit" value="Send message" />
+      </form>
+      <p>What you type here is never sent to EngageFlow. Only the click on "Send message" is.</p>
+    </main>
+    <script
+      async
+      src="/engageflow.js"
+      data-key="%VITE_DEMO_PUBLIC_KEY%"
+      data-api="%VITE_DEMO_API_URL%"
+    ></script>
+  </body>
+</html>

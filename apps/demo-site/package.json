@@ -1,0 +1,15 @@
+{
+  "name": "@engageflow/demo-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small fake shop that embeds the EngageFlow widget, so tracking can be tried locally",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "vite": "^8.4.2"
+  }
+}

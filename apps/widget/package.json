@@ -1,0 +1,21 @@
+{
+  "name": "@engageflow/widget",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "EngageFlow widget: the script customers add to their website to track visitors",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@engageflow/contracts": "workspace:*",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

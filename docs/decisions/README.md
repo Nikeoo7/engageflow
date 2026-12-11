@@ -24,3 +24,4 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [018](018-tracking-data-model.md)               | Tracking data model               |
 | [019](019-socketio-server-setup.md)             | Socket.IO server setup            |
 | [020](020-agent-namespace-and-live-snapshot.md) | Agent namespace and live snapshot |
+| [021](021-widget-design.md)                     | Widget as one lightweight script  |
