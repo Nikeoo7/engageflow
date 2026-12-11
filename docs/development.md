@@ -30,6 +30,7 @@ CREATE DATABASE engageflow_test OWNER engageflow;
 cp .env.example .env     # then edit if your credentials differ
 # set JWT_ACCESS_SECRET to a real secret (32+ characters), for example:
 #   openssl rand -base64 48
+# TRUST_PROXY is 0 locally; set it to 1 when deploying behind a proxy such as Render
 # CORS_ORIGINS must list the dashboard's address (default http://localhost:5173)
 pnpm install
 pnpm --filter @engageflow/api db:migrate   # creates the tables in your development database

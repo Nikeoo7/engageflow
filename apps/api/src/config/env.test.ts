@@ -14,6 +14,7 @@ describe('loadEnv', () => {
       DATABASE_URL,
       JWT_ACCESS_SECRET,
       CORS_ORIGINS: ['http://localhost:5173'],
+      TRUST_PROXY: 0,
     });
   });
 
@@ -67,5 +68,14 @@ describe('loadEnv', () => {
 
   it('rejects an empty CORS_ORIGINS', () => {
     expect(() => loadEnv({ ...valid, CORS_ORIGINS: '' })).toThrow(/CORS_ORIGINS/);
+  });
+
+  it('reads TRUST_PROXY as a number of proxies', () => {
+    expect(loadEnv({ ...valid, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+  });
+
+  it('rejects a negative or non-numeric TRUST_PROXY', () => {
+    expect(() => loadEnv({ ...valid, TRUST_PROXY: '-1' })).toThrow(/TRUST_PROXY/);
+    expect(() => loadEnv({ ...valid, TRUST_PROXY: 'yes' })).toThrow(/TRUST_PROXY/);
   });
 });

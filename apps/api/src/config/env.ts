@@ -26,6 +26,8 @@ const envSchema = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(originSchema).min(1)),
+  // Number of reverse proxies in front of the API: 0 locally, 1 on Render.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { PrismaClient } from './db/prisma.js';
 import { AuthRepository } from './modules/auth/auth.repository.js';
+import type { AuthRateLimits } from './modules/auth/auth.rate-limits.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { createRefreshCookie } from './modules/auth/refresh-cookie.js';
@@ -26,6 +27,9 @@ export interface AppDependencies {
   secureCookies: boolean;
   /** Dashboard origins allowed to call the API from a browser. */
   corsOrigins: string[];
+  authRateLimits: AuthRateLimits;
+  /** How many reverse proxies sit in front of the API (0 locally, 1 on Render). */
+  trustProxy: number;
 }
 
 /**
@@ -41,9 +45,14 @@ export function createApp({
   tokenService,
   secureCookies,
   corsOrigins,
+  authRateLimits,
+  trustProxy,
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
+  // Behind a proxy every request seems to come from the proxy. This makes req.ip the real
+  // client, which per-IP rate limits depend on.
+  app.set('trust proxy', trustProxy);
 
   app.use(helmet());
   // `credentials: true` lets the browser send and receive the refresh cookie.
@@ -68,6 +77,7 @@ export function createApp({
       tokenService,
       createRefreshCookie({ secure: secureCookies }),
       corsOrigins,
+      authRateLimits,
     ),
   );
   app.use('/workspaces', createWorkspaceRouter(workspaceService, tokenService));

@@ -7,7 +7,9 @@ import {
 } from '@engageflow/contracts';
 import { AppError } from '../../shared/errors.js';
 import { requireAllowedOrigin } from '../../shared/http/allowed-origin.js';
+import { createRateLimiter } from '../../shared/http/rate-limit.js';
 import { createRequireAuth, getAuth } from './auth.middleware.js';
+import type { AuthRateLimits } from './auth.rate-limits.js';
 import type { AuthService } from './auth.service.js';
 import type { RefreshCookie } from './refresh-cookie.js';
 import type { TokenService } from './token-service.js';
@@ -23,6 +25,7 @@ export function createAuthRouter(
   tokens: TokenService,
   cookie: RefreshCookie,
   allowedOrigins: readonly string[],
+  rateLimits: AuthRateLimits,
 ): Router {
   const router = Router();
   const requireAuth = createRequireAuth(tokens);
@@ -31,21 +34,21 @@ export function createAuthRouter(
   router.use(requireAllowedOrigin(allowedOrigins));
 
   // Express 5 forwards rejected promises from async handlers to the error handler.
-  router.post('/register', async (req, res) => {
+  router.post('/register', createRateLimiter(rateLimits.register), async (req, res) => {
     const input = registerRequestSchema.parse(req.body);
     const { auth, refreshToken } = await service.register(input);
     cookie.set(res, refreshToken);
     res.status(201).json(authResponseSchema.parse(auth));
   });
 
-  router.post('/login', async (req, res) => {
+  router.post('/login', createRateLimiter(rateLimits.login), async (req, res) => {
     const input = loginRequestSchema.parse(req.body);
     const { auth, refreshToken } = await service.login(input);
     cookie.set(res, refreshToken);
     res.json(authResponseSchema.parse(auth));
   });
 
-  router.post('/refresh', async (req, res) => {
+  router.post('/refresh', createRateLimiter(rateLimits.refresh), async (req, res) => {
     const rawToken = cookie.read(req);
     if (!rawToken) throw new AppError('UNAUTHENTICATED', 'Missing refresh token');
     try {

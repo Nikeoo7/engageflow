@@ -20,3 +20,4 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [014](014-workspace-scoping-and-roles.md) | Workspace scoping and roles      |
 | [015](015-cors-and-origin-check.md)       | CORS allowlist and origin check  |
 | [016](016-dashboard-session-handling.md)  | Dashboard session handling       |
+| [017](017-rate-limiting.md)               | Per-IP rate limits on auth       |

@@ -13,6 +13,16 @@ Browsers may call the API only from origins listed in `CORS_ORIGINS`. Cookies ar
 (`credentials: true`). A POST under `/auth` from any other origin returns `403 FORBIDDEN`.
 Requests without an `Origin` header, such as curl, are not affected.
 
+## Rate limits
+
+Per client IP. Over the limit the API returns `429 RATE_LIMITED` with a `Retry-After` header.
+
+| Endpoint              | Limit             | Counts               |
+| --------------------- | ----------------- | -------------------- |
+| `POST /auth/login`    | 10 per 15 minutes | failed attempts only |
+| `POST /auth/register` | 5 per hour        | every attempt        |
+| `POST /auth/refresh`  | 60 per 15 minutes | every attempt        |
+
 ## Auth
 
 Auth responses send `Cache-Control: no-store`. Send the access token as

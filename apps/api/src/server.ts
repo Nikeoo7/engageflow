@@ -2,6 +2,7 @@ import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { createPrismaClient } from './db/prisma.js';
 import { createLogger } from './logger.js';
+import { DEFAULT_AUTH_RATE_LIMITS } from './modules/auth/auth.rate-limits.js';
 import { createScryptHasher } from './modules/auth/password-hasher.js';
 import { TokenService } from './modules/auth/token-service.js';
 
@@ -25,6 +26,8 @@ const app = createApp({
   tokenService: new TokenService(env.JWT_ACCESS_SECRET),
   secureCookies: env.NODE_ENV === 'production',
   corsOrigins: env.CORS_ORIGINS,
+  authRateLimits: DEFAULT_AUTH_RATE_LIMITS,
+  trustProxy: env.TRUST_PROXY,
 });
 
 const server = app.listen(env.PORT, () => {
