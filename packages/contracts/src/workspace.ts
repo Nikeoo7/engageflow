@@ -1,10 +1,13 @@
 import { z } from 'zod';
 import { roleSchema } from './auth.js';
+import { publicKeySchema } from './tracking.js';
 
 /** Response of GET /workspaces/:workspaceId. `role` is the caller's own role in it. */
 export const workspaceResponseSchema = z.object({
   id: z.uuid(),
   name: z.string(),
+  /** The key the tracking widget uses. Public by design, so every member may see it. */
+  publicKey: publicKeySchema,
   role: roleSchema,
   createdAt: z.iso.datetime(),
 });

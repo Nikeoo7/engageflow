@@ -16,6 +16,7 @@ export class WorkspaceService {
     return {
       id: workspace.id,
       name: workspace.name,
+      publicKey: workspace.publicKey,
       role,
       createdAt: workspace.createdAt.toISOString(),
     };

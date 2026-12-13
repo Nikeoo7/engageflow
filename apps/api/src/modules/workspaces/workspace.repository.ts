@@ -4,6 +4,7 @@ import type { PrismaClient } from '../../db/prisma.js';
 export interface WorkspaceRecord {
   id: string;
   name: string;
+  publicKey: string;
   createdAt: Date;
 }
 
@@ -29,7 +30,7 @@ export class WorkspaceRepository {
   findWorkspace(workspaceId: string): Promise<WorkspaceRecord | null> {
     return this.prisma.workspace.findUnique({
       where: { id: workspaceId },
-      select: { id: true, name: true, createdAt: true },
+      select: { id: true, name: true, publicKey: true, createdAt: true },
     });
   }
 

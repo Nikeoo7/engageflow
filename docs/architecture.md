@@ -32,6 +32,11 @@ and a repository talks to PostgreSQL. See [real-time protocol](realtime.md).
 `apps/widget` builds the script customers embed. `apps/demo-site` is a made-up shop that embeds
 it so tracking can be tried locally. See [tracking widget](widget.md).
 
+## Live visitors in the dashboard
+
+The dashboard opens the `/agent` socket, loads a REST snapshot, then applies live changes to a
+Redux slice. See [ADR 022](decisions/022-dashboard-live-visitors.md).
+
 ## Backend module layout
 
 Each module under `apps/api/src/modules/<name>` has `routes`, `service`, `repository` and `schemas`. Modules call each other through services, never through another module's repository.

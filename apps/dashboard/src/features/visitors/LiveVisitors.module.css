@@ -1,0 +1,127 @@
+.heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.heading h2 {
+  font-size: 1.125rem;
+}
+
+.count {
+  min-width: 1.75rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: #fdf0cf;
+  color: #6b4a00;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.statusLive,
+.statusOther {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.statusLive::before,
+.statusOther::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--live);
+}
+
+.statusOther::before {
+  background: #aeb9c3;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.table th,
+.table td {
+  padding: 0.625rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.table th {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9375rem;
+}
+
+.active {
+  font-weight: 600;
+  color: #2f6b2f;
+}
+
+.idle {
+  color: var(--muted);
+}
+
+.empty {
+  padding: 1.5rem;
+  border: 1px dashed #aeb9c3;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.empty h3 {
+  font-size: 1.0625rem;
+}
+
+.empty p {
+  margin: 0.375rem 0 1rem;
+  color: var(--muted);
+}
+
+.install {
+  margin-top: 1rem;
+}
+
+.install summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.snippet pre {
+  margin: 0.75rem 0 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #e8edf2;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.snippetActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}

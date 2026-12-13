@@ -63,6 +63,8 @@ describe('GET /workspaces/:workspaceId', () => {
     expect(res.status).toBe(200);
     const body = workspaceResponseSchema.parse(res.body);
     expect(body).toMatchObject({ id: owner.workspaceId, name: 'Asha Inc', role: 'OWNER' });
+    const stored = await prisma.workspace.findUniqueOrThrow({ where: { id: owner.workspaceId } });
+    expect(body.publicKey).toBe(stored.publicKey);
   });
 
   it('requires a login', async () => {

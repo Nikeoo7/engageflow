@@ -1,6 +1,6 @@
 # @engageflow/dashboard
 
-The web app that agents and admins use: log in, see your workspace, manage the team.
+The web app that agents and admins use: log in, see your workspace and who is on your website right now, manage the team.
 
 Built with Vite, React, TypeScript, Redux Toolkit (RTK Query) and CSS Modules.
 
@@ -24,3 +24,15 @@ address must be listed in the API's `CORS_ORIGINS`.
 - When the session ends, the whole Redux state is reset so the next user never sees cached data.
 
 See [ADR 016](../../docs/decisions/016-dashboard-session-handling.md).
+
+## How live visitors work in the browser
+
+- The Live visitors panel opens a Socket.IO connection to the API's `/agent` namespace, sending the
+  access token and workspace id. A fresh token is sent on every reconnect.
+- After connecting it loads the current list over REST, then applies live changes. Changes that
+  arrive while the list is loading are held back and applied afterwards (`src/realtime/liveFeed.ts`).
+- Visitors live in Redux, keyed by session id. If the connection drops, the last list stays on
+  screen marked "Reconnecting…", and the list is loaded again after reconnecting.
+- The install snippet uses `VITE_WIDGET_URL` (where `engageflow.js` is hosted) and `VITE_API_URL`.
+
+See [ADR 022](../../docs/decisions/022-dashboard-live-visitors.md).

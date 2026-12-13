@@ -1,9 +1,11 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import {
   authResponseSchema,
+  liveVisitorsResponseSchema,
   membersResponseSchema,
   workspaceResponseSchema,
   type AuthResponse,
+  type LiveVisitorsResponse,
   type LoginRequest,
   type MembersResponse,
   type RegisterRequest,
@@ -56,6 +58,11 @@ export const api = createApi({
     getWorkspace: build.query<WorkspaceResponse, string>({
       query: (workspaceId) => `/workspaces/${workspaceId}`,
       transformResponse: (response: unknown) => workspaceResponseSchema.parse(response),
+    }),
+
+    getLiveVisitors: build.query<LiveVisitorsResponse, string>({
+      query: (workspaceId) => `/workspaces/${workspaceId}/visitors/live`,
+      transformResponse: (response: unknown) => liveVisitorsResponseSchema.parse(response),
     }),
 
     getMembers: build.query<MembersResponse, string>({

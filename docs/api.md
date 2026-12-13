@@ -86,7 +86,7 @@ every request, so a promotion or removal applies immediately.
 
 ### `GET /workspaces/:workspaceId`
 
-Any member. Returns `{ id, name, role, createdAt }`, where `role` is the caller's own role.
+Any member. Returns `{ id, name, publicKey, role, createdAt }`, where `role` is the caller's own role and `publicKey` is the key for the tracking widget (public by design).
 
 ### `GET /workspaces/:workspaceId/members`
 

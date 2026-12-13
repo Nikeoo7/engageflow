@@ -1,9 +1,11 @@
 import { combineReducers, configureStore, type UnknownAction } from '@reduxjs/toolkit';
 import { api } from '../api/api';
 import authReducer, { sessionEnded } from '../features/auth/authSlice';
+import visitorsReducer from '../features/visitors/visitorsSlice';
 
 const appReducer = combineReducers({
   auth: authReducer,
+  visitors: visitorsReducer,
   [api.reducerPath]: api.reducer,
 });
 

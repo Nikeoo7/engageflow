@@ -4,6 +4,7 @@ import { useGetMembersQuery, useGetWorkspaceQuery, useLogoutMutation } from '../
 import { useAppSelector } from '../../app/hooks';
 import { Button } from '../../components/Button';
 import { getErrorMessage } from '../../lib/errors';
+import { LiveVisitors } from '../visitors/LiveVisitors';
 import styles from './DashboardPage.module.css';
 
 const ROLE_LABELS: Record<Role, string> = { OWNER: 'Owner', ADMIN: 'Admin', AGENT: 'Agent' };
@@ -54,13 +55,9 @@ export function DashboardPage() {
           )}
         </section>
 
-        <section className={styles.empty} aria-labelledby="visitors-title">
-          <h2 id="visitors-title">
-            <span className={styles.dot} aria-hidden="true" />
-            Live visitors
-          </h2>
-          <p>No visitors yet. They will appear here once tracking is set up on your website.</p>
-        </section>
+        {workspaceId && workspace.data ? (
+          <LiveVisitors workspaceId={workspaceId} publicKey={workspace.data.publicKey} />
+        ) : null}
 
         {canSeeTeam ? (
           <section aria-labelledby="team-title">

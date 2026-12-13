@@ -8,13 +8,15 @@ site, which page they are on, and what they click. It lives in `apps/widget`.
 ```html
 <script
   async
-  src="https://YOUR-API/engageflow.js"
+  src="https://YOUR-HOST/engageflow.js"
   data-key="ef_0123456789abcdef0123456789abcdef"
   data-api="https://YOUR-API"
 ></script>
 ```
 
 - `data-key` is the workspace's public key. It is safe to publish: it only identifies the workspace.
+- `src` is wherever `engageflow.js` is hosted. Locally the demo site serves it; where it lives
+  in production is decided at deployment (milestone 8).
 - `data-api` is where the EngageFlow API runs.
 - Without a valid key and address the widget prints one warning in the console and does nothing.
 
@@ -70,7 +72,8 @@ Tests also check that every message the tracker builds passes the server's schem
 3. Build the widget once: `pnpm --filter @engageflow/widget build`.
 4. Run everything: `pnpm dev`, then open http://localhost:5174.
 
-The dashboard's Live visitors page (task 3.5) will show the install snippet with the key filled in.
+The dashboard's Live visitors panel shows this snippet with your key already filled in
+(set `VITE_WIDGET_URL` to match where the script is hosted).
 
 ## Not built yet
 
