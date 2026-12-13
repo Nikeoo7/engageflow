@@ -2,7 +2,7 @@ import { useAppSelector } from '../../app/hooks';
 import { API_URL, WIDGET_URL } from '../../config';
 import { useNow } from '../../lib/useNow';
 import { useLiveVisitors } from '../../realtime/useLiveVisitors';
-import { buildInstallSnippet } from './installSnippet';
+import { buildInstallSnippet } from './buildInstallSnippet';
 import { LiveVisitorsView } from './LiveVisitorsView';
 import { selectVisitors } from './visitorsSlice';
 

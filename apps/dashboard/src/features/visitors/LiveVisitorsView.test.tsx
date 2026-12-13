@@ -71,6 +71,7 @@ describe('LiveVisitorsView', () => {
   ] as const)('tells the person when the connection is %s', (connection, text) => {
     render(<LiveVisitorsView visitors={[]} connection={connection} snippet={SNIPPET} now={NOW} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent(text);
+    // Not getByRole('status'): the install snippet has its own status region for "Copied".
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 });

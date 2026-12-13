@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildInstallSnippet } from './installSnippet';
+import { buildInstallSnippet } from './buildInstallSnippet';
 
 describe('buildInstallSnippet', () => {
   it('builds the script tag with the key and the api address', () => {
