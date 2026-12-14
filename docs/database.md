@@ -4,12 +4,14 @@ PostgreSQL is the source of truth. The schema is defined in `apps/api/prisma/sch
 
 ## Tables
 
-| Table            | Purpose                                                              |
-| ---------------- | -------------------------------------------------------------------- |
-| `workspaces`     | One row per business that uses EngageFlow                            |
-| `users`          | A person who can log in (`email` unique, `password_hash`, `name`)    |
-| `memberships`    | Links a user to a workspace with a role: `OWNER`, `ADMIN` or `AGENT` |
-| `refresh_tokens` | Hashed refresh tokens; `family_id` groups the tokens of one login    |
+| Table            | Purpose                                                                 |
+| ---------------- | ----------------------------------------------------------------------- |
+| `workspaces`     | One row per business that uses EngageFlow                               |
+| `users`          | A person who can log in (`email` unique, `password_hash`, `name`)       |
+| `memberships`    | Links a user to a workspace with a role: `OWNER`, `ADMIN` or `AGENT`    |
+| `refresh_tokens` | Hashed refresh tokens; `family_id` groups the tokens of one login       |
+| `rules`          | "When a visitor is on this page for this long, do this" (per workspace) |
+| `interventions`  | One row each time a rule fired for a visit, and what the visitor did    |
 
 More tables (events, rules, leads, conversations, messages) are added in later milestones, each with its own migration.
 
@@ -23,6 +25,10 @@ More tables (events, rules, leads, conversations, messages) are added in later m
 - Ids made by the browser (`anonymous_id`, `client_session_id`, `client_event_id`) are **never primary keys**. Each is unique only together with `workspace_id`, so one workspace cannot collide with another. A repeated `(workspace_id, client_event_id)` is ignored, which makes retries safe.
 - A session is live while `ended_at` is empty and `last_seen_at` is recent. Heartbeats only update `last_seen_at`; they are not stored as events.
 - Emails are stored lower-cased by the application, so the unique constraint on `email` is effectively case-insensitive.
+
+- A rule's `action` is stored as JSON and checked with `ruleActionSchema` (contracts) on every read and write, so new action types (lead form, chat) need no migration.
+- `interventions` has a unique `(rule_id, session_id)`. This is what makes a rule fire at most once per visit, even when two checks run at the same moment. `shown_at`, `clicked_at` and `dismissed_at` stay empty until the widget reports back, and only the first report counts.
+- Deleting a rule deletes its interventions (so its numbers are lost). Disable a rule instead to keep them.
 
 ## Conventions
 

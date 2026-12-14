@@ -24,6 +24,8 @@ model Workspace {
   visitors        Visitor[]
   visitorSessions VisitorSession[]
   events          Event[]
+  rules           Rule[]
+  interventions   Intervention[]
 
   @@map("workspaces")
 }
@@ -83,13 +85,14 @@ enum EventType {
 /// An anonymous browser that visited a workspace's site. `anonymousId` is made by the widget, so it is
 /// unique only within one workspace.
 model Visitor {
-  id          String           @id @default(uuid(7)) @db.Uuid
-  workspaceId String           @map("workspace_id") @db.Uuid
-  anonymousId String           @map("anonymous_id") @db.Uuid
-  firstSeenAt DateTime         @default(now()) @map("first_seen_at") @db.Timestamptz(3)
-  lastSeenAt  DateTime         @default(now()) @map("last_seen_at") @db.Timestamptz(3)
-  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  sessions    VisitorSession[]
+  id            String           @id @default(uuid(7)) @db.Uuid
+  workspaceId   String           @map("workspace_id") @db.Uuid
+  anonymousId   String           @map("anonymous_id") @db.Uuid
+  firstSeenAt   DateTime         @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt    DateTime         @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  workspace     Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sessions      VisitorSession[]
+  interventions Intervention[]
 
   @@unique([workspaceId, anonymousId])
   @@map("visitors")
@@ -112,6 +115,7 @@ model VisitorSession {
   workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   visitor          Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
   events           Event[]
+  interventions    Intervention[]
 
   @@unique([workspaceId, clientSessionId])
   @@index([workspaceId, lastSeenAt])
@@ -140,4 +144,55 @@ model Event {
   @@index([sessionId, createdAt])
   @@index([workspaceId, createdAt])
   @@map("events")
+}
+
+enum RuleMatch {
+  EXACT
+  PREFIX
+}
+
+/// "When a visitor is on this page for this long, do this." Checked on the server for every live visitor.
+model Rule {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  workspaceId      String         @map("workspace_id") @db.Uuid
+  name             String
+  enabled          Boolean        @default(true)
+  /// EXACT matches one page; PREFIX matches that page and everything below it.
+  pathMatch        RuleMatch      @map("path_match")
+  path             String
+  minSecondsOnPage Int            @map("min_seconds_on_page")
+  /// What to do, validated by `ruleActionSchema` in contracts. JSON so new action types need no migration.
+  action           Json
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  workspace        Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  interventions    Intervention[]
+
+  @@index([workspaceId, enabled])
+  @@map("rules")
+}
+
+/// One time a rule fired for one visit. The unique pair is what guarantees "once per visit", even if two
+/// checks happen at the same moment. Deleting a rule deletes its history, so disable a rule to keep its numbers.
+model Intervention {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  workspaceId String         @map("workspace_id") @db.Uuid
+  ruleId      String         @map("rule_id") @db.Uuid
+  sessionId   String         @map("session_id") @db.Uuid
+  visitorId   String         @map("visitor_id") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Filled in when the widget reports back.
+  shownAt     DateTime?      @map("shown_at") @db.Timestamptz(3)
+  clickedAt   DateTime?      @map("clicked_at") @db.Timestamptz(3)
+  dismissedAt DateTime?      @map("dismissed_at") @db.Timestamptz(3)
+  workspace   Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  rule        Rule           @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  session     VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  visitor     Visitor        @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, sessionId])
+  @@index([workspaceId, createdAt])
+  @@index([sessionId, createdAt])
+  @@index([visitorId])
+  @@map("interventions")
 }

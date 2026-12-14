@@ -4,3 +4,4 @@ export * from './realtime.js';
 export * from './auth.js';
 export * from './workspace.js';
 export * from './tracking.js';
+export * from './rules.js';
