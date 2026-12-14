@@ -1,10 +1,15 @@
 import { io } from 'socket.io-client';
 import { INTERACTIVE_SELECTOR, describeClick } from './click.js';
+import { IdleMonitor } from './idle.js';
 import { buildHandshake, loadIdentity, type KeyValueStore } from './identity.js';
 import { currentPath, watchNavigation } from './navigation.js';
-import { Tracker } from './tracker.js';
+import { Tracker, type AckLike } from './tracker.js';
 
 const KEY_FORMAT = /^ef_[0-9a-f]{32}$/;
+/** How long to wait for the server's answer before a send counts as failed and is retried. */
+const ACK_TIMEOUT_MS = 5000;
+/** Things a visitor does that mean "still here". Cheap to listen to: they only record a time. */
+const ACTIVITY_EVENTS = ['mousemove', 'keydown', 'scroll', 'touchstart', 'click'] as const;
 
 /** Browsers can throw just for touching storage, so look it up defensively. */
 function safeStorage(read: () => Storage): KeyValueStore | undefined {
@@ -35,14 +40,47 @@ function boot(script: HTMLScriptElement | null): void {
   // A tracker must never disturb the page it sits on, so problems stay quiet.
   socket.on('connect_error', () => undefined);
 
+  const idle = new IdleMonitor({
+    now: () => Date.now(),
+    isHidden: () => document.visibilityState === 'hidden',
+  });
+
   const tracker = new Tracker({
-    socket,
+    send: async (message) =>
+      (await socket.timeout(ACK_TIMEOUT_MS).emitWithAck('event', message)) as AckLike,
+    reconnect: () => {
+      socket.disconnect().connect();
+    },
+    close: () => {
+      socket.disconnect();
+    },
     newId: () => crypto.randomUUID(),
     now: () => new Date(),
+    isIdle: () => idle.isIdle(),
   });
+
+  // The tracker sends only while connected, and sends everything that waited when it reconnects.
+  socket.on('connect', () => tracker.setConnected(true));
+  socket.on('disconnect', () => tracker.setConnected(false));
 
   tracker.start(currentPath(location));
   watchNavigation(() => tracker.pageView(currentPath(location)));
+
+  for (const name of ACTIVITY_EVENTS) {
+    document.addEventListener(
+      name,
+      () => {
+        idle.activity();
+        tracker.onActivity();
+      },
+      { capture: true, passive: true },
+    );
+  }
+  // Switching tabs changes idle immediately: tell the server now, not at the next heartbeat.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') idle.activity();
+    tracker.heartbeat();
+  });
 
   // `capture` sees the click even if the site's own code stops it from bubbling.
   document.addEventListener(

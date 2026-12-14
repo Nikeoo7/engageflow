@@ -26,3 +26,4 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [020](020-agent-namespace-and-live-snapshot.md) | Agent namespace and live snapshot |
 | [021](021-widget-design.md)                     | Widget as one lightweight script  |
 | [022](022-dashboard-live-visitors.md)           | Live visitors in the dashboard    |
+| [023](023-widget-reliability-and-idle.md)       | Widget idle and reliable delivery |

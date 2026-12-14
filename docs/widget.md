@@ -22,12 +22,12 @@ site, which page they are on, and what they click. It lives in `apps/widget`.
 
 ## What it sends
 
-| When                                  | Message                                      |
-| ------------------------------------- | -------------------------------------------- |
-| The page loads                        | `page_view` with the path                    |
-| The address changes without a reload  | `page_view` (single-page apps, back/forward) |
-| The visitor clicks a link or a button | `click` with the tag and short label         |
-| Every 15 seconds                      | `heartbeat`                                  |
+| When                                                  | Message                                      |
+| ----------------------------------------------------- | -------------------------------------------- |
+| The page loads                                        | `page_view` with the path                    |
+| The address changes without a reload                  | `page_view` (single-page apps, back/forward) |
+| The visitor clicks a link or a button                 | `click` with the tag and short label         |
+| Every 15 seconds, and when the tab is shown or hidden | `heartbeat` with `idle` true or false        |
 
 The protocol is in [real-time protocol](realtime.md).
 
@@ -75,7 +75,28 @@ Tests also check that every message the tracker builds passes the server's schem
 The dashboard's Live visitors panel shows this snippet with your key already filled in
 (set `VITE_WIDGET_URL` to match where the script is hosted).
 
-## Not built yet
+## Idle
 
-Idle detection, resending events that were not acknowledged, and a queue for long offline periods
-come in task 3.6. Until then Socket.IO's own buffer covers short connection drops.
+A visitor is idle after 30 seconds without a mouse move, key press, scroll or touch, or as soon as
+their tab is hidden. The heartbeat carries the state. When an idle visitor does something, the
+widget tells the server at once instead of waiting for the next heartbeat.
+
+## Reliable delivery
+
+- Page views and clicks wait in an **outbox** until the server acknowledges them. They are sent in
+  order and only while connected, and sent again after a timeout or a lost connection (the retry
+  runs on the heartbeat timer). The server ignores repeats of the same event id.
+- Heartbeats are **not** queued. An old "still here" means nothing, so they are skipped while offline.
+- If the server answers "not found" (the visit ended, for example in the short moment around a
+  reconnect), the widget reconnects, which reopens the visit, then sends again. After three tries for
+  the same message it gives up on that message.
+- The outbox keeps the newest 100 messages. Events the server rejects as invalid are dropped.
+
+## Known limits
+
+- Events still in the outbox when the visitor closes the page are lost. A socket cannot send during
+  page unload the way `sendBeacon` can.
+- Idle changes appear within one heartbeat (up to 15 seconds), except coming back from idle, which
+  is immediate.
+- The widget does not ask visitors for consent. A site in a region that requires consent should
+  load the script only after its own cookie banner is accepted.
