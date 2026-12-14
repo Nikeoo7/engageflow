@@ -18,6 +18,7 @@ export function createWorkspaceRouter(
   service: WorkspaceService,
   tokens: TokenService,
   liveVisitors: LiveVisitorsService,
+  rules: Router,
 ): Router {
   const router = Router();
 
@@ -41,6 +42,9 @@ export function createWorkspaceRouter(
     const { workspaceId } = getWorkspace(req);
     res.json(liveVisitorsResponseSchema.parse(await liveVisitors.list(workspaceId)));
   });
+
+  // Rules: everyone reads, ADMIN and OWNER write (see the rules router).
+  router.use('/:workspaceId/rules', rules);
 
   return router;
 }

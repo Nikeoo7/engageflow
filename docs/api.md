@@ -110,3 +110,23 @@ dashboard and API are on different sites. In development it is `SameSite=Lax`.
 Any member. Returns `{ visitors: LiveVisitor[] }`: visits that have not ended and were seen in the
 last 45 seconds, newest activity first (at most 200). Live changes arrive over the `/agent` socket,
 see [real-time protocol](realtime.md).
+
+## Rules
+
+All under `/workspaces/:workspaceId/rules`. Everyone in the workspace may read; only `ADMIN` and
+`OWNER` may change. A rule is checked against live visitors by the server (see ADR 024).
+
+| Method and path         | Who          | What it does                                             |
+| ----------------------- | ------------ | -------------------------------------------------------- |
+| `GET /rules`            | any member   | `{ rules: Rule[] }`, oldest first                        |
+| `POST /rules`           | ADMIN, OWNER | creates a rule (`201` with the rule). Enabled by default |
+| `PATCH /rules/:ruleId`  | ADMIN, OWNER | changes the fields sent (at least one). `200` with rule  |
+| `DELETE /rules/:ruleId` | ADMIN, OWNER | deletes the rule and its history (`204`)                 |
+
+- A rule is `{ name, enabled, pathMatch: EXACT | PREFIX, path, minSecondsOnPage (0-3600), action }`.
+  The only action so far is `show_message`: `title` (80), `body` (300) and an optional `button`
+  with a `label` and an `http` or `https` `url`.
+- `PATCH` changes only what is sent. A new `action` replaces the old one completely.
+- Errors: `400 VALIDATION_ERROR` for a bad body, `403 FORBIDDEN` for an AGENT writing, `404` for a rule
+  that does not exist, is in another workspace, or has a malformed id, and `409 CONFLICT` when the
+  workspace already has 20 rules.

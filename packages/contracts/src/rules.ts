@@ -33,17 +33,32 @@ export const showMessageActionSchema = z.object({
 export const ruleActionSchema = z.discriminatedUnion('type', [showMessageActionSchema]);
 export type RuleAction = z.infer<typeof ruleActionSchema>;
 
-/** What a person writes when creating a rule. */
-export const ruleInputSchema = z.object({
+const ruleFields = z.object({
   name: z.string().trim().min(1).max(80),
-  enabled: z.boolean().default(true),
+  enabled: z.boolean(),
   pathMatch: ruleMatchSchema,
   path: rulePathSchema,
   /** How long the visitor must have been on the page. 0 means as soon as they arrive. */
   minSecondsOnPage: z.number().int().min(0).max(3600),
   action: ruleActionSchema,
 });
+
+/** What a person writes when creating a rule. A rule starts enabled unless said otherwise. */
+export const ruleInputSchema = ruleFields.extend({ enabled: z.boolean().default(true) });
 export type RuleInput = z.output<typeof ruleInputSchema>;
+
+/**
+ * What a person sends to change a rule: any of the fields, at least one.
+ * It is built from the fields WITHOUT the "enabled by default" rule on purpose. With that default,
+ * changing only a name would silently switch a disabled rule back on.
+ * A changed `action` replaces the whole action; it is not merged with the old one.
+ */
+export const ruleUpdateSchema = ruleFields
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, {
+    message: 'Provide at least one field to change',
+  });
+export type RuleUpdate = z.infer<typeof ruleUpdateSchema>;
 
 /** A saved rule, as the API returns it. */
 export const ruleSchema = z.object({
@@ -58,6 +73,10 @@ export const ruleSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 export type Rule = z.infer<typeof ruleSchema>;
+
+/** Response of GET /workspaces/:workspaceId/rules. */
+export const rulesResponseSchema = z.object({ rules: z.array(ruleSchema) });
+export type RulesResponse = z.infer<typeof rulesResponseSchema>;
 
 /**
  * One time a rule fired for one visit. A rule fires at most once per visit.

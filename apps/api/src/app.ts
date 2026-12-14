@@ -15,6 +15,9 @@ import { createWorkspaceRouter } from './modules/workspaces/workspace.routes.js'
 import { WorkspaceService } from './modules/workspaces/workspace.service.js';
 import { LiveVisitorsService } from './modules/tracking/live-visitors.service.js';
 import { TrackingRepository } from './modules/tracking/tracking.repository.js';
+import { RuleRepository } from './modules/rules/rule.repository.js';
+import { createRuleRouter } from './modules/rules/rule.routes.js';
+import { RuleService } from './modules/rules/rule.service.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import type { Logger } from './logger.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/error-handler.js';
@@ -88,6 +91,7 @@ export function createApp({
       workspaceService,
       tokenService,
       new LiveVisitorsService(new TrackingRepository(prisma)),
+      createRuleRouter(new RuleService(new RuleRepository(prisma))),
     ),
   );
 

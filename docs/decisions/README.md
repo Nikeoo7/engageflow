@@ -28,3 +28,4 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [022](022-dashboard-live-visitors.md)            | Live visitors in the dashboard     |
 | [023](023-widget-reliability-and-idle.md)        | Widget idle and reliable delivery  |
 | [024](024-rules-and-interventions-data-model.md) | Rules and interventions data model |
+| [025](025-rules-api.md)                          | Rules API                          |
