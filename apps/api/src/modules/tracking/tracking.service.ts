@@ -37,6 +37,12 @@ export interface TrackingServiceOptions {
   logger: Logger;
   disconnectGraceMs?: number;
   now?: () => Date;
+  /**
+   * Called (without waiting for it) after a visitor opens a new page and after each heartbeat.
+   * The rule engine uses it to check whether a message should be sent. A failure here is logged
+   * and never affects the visitor's acknowledgement.
+   */
+  onActivity?: (ctx: VisitorContext) => Promise<unknown>;
 }
 
 /** What the service remembers (in memory) about a visit that currently has open connections. */
@@ -56,6 +62,7 @@ export class TrackingService {
   private readonly logger: Logger;
   private readonly graceMs: number;
   private readonly now: () => Date;
+  private readonly onActivity: TrackingServiceOptions['onActivity'];
 
   constructor(
     private readonly repo: TrackingRepository,
@@ -65,6 +72,7 @@ export class TrackingService {
     this.logger = options.logger;
     this.graceMs = options.disconnectGraceMs ?? DEFAULT_DISCONNECT_GRACE_MS;
     this.now = options.now ?? (() => new Date());
+    this.onActivity = options.onActivity;
   }
 
   /** A widget connected. Finds its workspace, starts or resumes its visit and announces it. */
@@ -118,6 +126,7 @@ export class TrackingService {
           state.idle = idle;
           await this.publishUpdate(ctx);
         }
+        this.runOnActivity(ctx);
         return { ok: true };
       }
 
@@ -138,7 +147,10 @@ export class TrackingService {
         now,
       });
       // A retry (isNew false) is acknowledged but announces nothing.
-      if (result.isNew && event.type === 'page_view') await this.publishUpdate(ctx);
+      if (result.isNew && event.type === 'page_view') {
+        await this.publishUpdate(ctx);
+        this.runOnActivity(ctx);
+      }
       return { ok: true };
     } catch (err) {
       if (err instanceof AppError) return failure(err.code, err.message);
@@ -173,6 +185,12 @@ export class TrackingService {
     } catch (err) {
       this.logger.error({ err }, 'Failed to end visitor session');
     }
+  }
+
+  private runOnActivity(ctx: VisitorContext): void {
+    this.onActivity?.(ctx).catch((err: unknown) => {
+      this.logger.error({ err }, 'Activity hook failed');
+    });
   }
 
   private async publishUpdate(ctx: VisitorContext): Promise<void> {

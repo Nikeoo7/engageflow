@@ -211,3 +211,59 @@ describe('findLatestForSession', () => {
     expect(latest?.id).toBe(later.intervention.id);
   });
 });
+
+describe('listFiredRuleIds', () => {
+  it('lists the rules that fired for that visit only', async () => {
+    const { workspaceId, ruleId, sessionId } = await setup();
+    const other = await tracking.startOrResumeSession({
+      workspaceId,
+      anonymousId: crypto.randomUUID(),
+      clientSessionId: crypto.randomUUID(),
+      userAgent: null,
+      referrer: null,
+      now: T0,
+    });
+    expect((await interventions.listFiredRuleIds(workspaceId, sessionId)).size).toBe(0);
+
+    await interventions.tryCreate({ workspaceId, ruleId, sessionId, now: T0 });
+
+    expect([...(await interventions.listFiredRuleIds(workspaceId, sessionId))]).toEqual([ruleId]);
+    expect((await interventions.listFiredRuleIds(workspaceId, other.sessionId)).size).toBe(0);
+  });
+});
+
+describe('findLatestForVisitor', () => {
+  it('finds the latest message across all of a visitor tabs, and not another visitor', async () => {
+    const { workspaceId, ruleId, sessionId, visitorId } = await setup();
+    const anonymousId = (await prisma.visitor.findUniqueOrThrow({ where: { id: visitorId } }))
+      .anonymousId;
+    // A second tab of the same visitor, and a different visitor.
+    const secondTab = await tracking.startOrResumeSession({
+      workspaceId,
+      anonymousId,
+      clientSessionId: crypto.randomUUID(),
+      userAgent: null,
+      referrer: null,
+      now: T0,
+    });
+    const stranger = await tracking.startOrResumeSession({
+      workspaceId,
+      anonymousId: crypto.randomUUID(),
+      clientSessionId: crypto.randomUUID(),
+      userAgent: null,
+      referrer: null,
+      now: T0,
+    });
+    expect(secondTab.visitorId).toBe(visitorId);
+    expect(await interventions.findLatestForVisitor(workspaceId, visitorId)).toBeNull();
+
+    const fired = await interventions.tryCreate({ workspaceId, ruleId, sessionId, now: T1 });
+
+    const seenFromSecondTab = await interventions.findLatestForVisitor(
+      workspaceId,
+      secondTab.visitorId,
+    );
+    expect(seenFromSecondTab?.id).toBe(fired.intervention.id);
+    expect(await interventions.findLatestForVisitor(workspaceId, stranger.visitorId)).toBeNull();
+  });
+});

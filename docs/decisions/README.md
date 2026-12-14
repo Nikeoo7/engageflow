@@ -29,3 +29,4 @@ Short records of why a technical choice was made, what was rejected, and what it
 | [023](023-widget-reliability-and-idle.md)        | Widget idle and reliable delivery  |
 | [024](024-rules-and-interventions-data-model.md) | Rules and interventions data model |
 | [025](025-rules-api.md)                          | Rules API                          |
+| [026](026-rule-engine.md)                        | Rule engine design                 |

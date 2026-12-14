@@ -37,6 +37,11 @@ it so tracking can be tried locally. See [tracking widget](widget.md).
 The dashboard opens the `/agent` socket, loads a REST snapshot, then applies live changes to a
 Redux slice. See [ADR 022](decisions/022-dashboard-live-visitors.md).
 
+## Rule engine
+
+After a visitor opens a page and on every heartbeat, the tracking service calls the rule engine, which
+decides whether a rule should fire. See [rule engine](rule-engine.md).
+
 ## Backend module layout
 
 Each module under `apps/api/src/modules/<name>` has `routes`, `service`, `repository` and `schemas`. Modules call each other through services, never through another module's repository.

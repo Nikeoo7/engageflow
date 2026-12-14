@@ -147,3 +147,51 @@ describe('disconnect', () => {
     await vi.waitFor(() => expect(recorder.left).toHaveLength(1));
   });
 });
+
+describe('onActivity hook', () => {
+  function hookedService(onActivity: (ctx: { sessionId: string }) => Promise<unknown>) {
+    return new TrackingService(repo, recorder.publisher, {
+      logger: createLogger('silent'),
+      disconnectGraceMs: GRACE_MS,
+      onActivity,
+    });
+  }
+
+  it('runs after a new page view and after a heartbeat, but not after a repeated page view', async () => {
+    const calls: string[] = [];
+    const hooked = hookedService(async (ctx) => {
+      calls.push(ctx.sessionId);
+    });
+    const ctx = await hooked.connect(newHandshake(publicKey), undefined);
+    const view = pageViewEvent('/pricing');
+
+    await hooked.handleEvent(ctx, view);
+    await hooked.handleEvent(ctx, view); // a retry
+    await hooked.handleEvent(ctx, heartbeatEvent(false));
+
+    expect(calls).toEqual([ctx.sessionId, ctx.sessionId]);
+    hooked.dispose();
+  });
+
+  it('does not run after a click', async () => {
+    const calls: string[] = [];
+    const hooked = hookedService(async (ctx) => {
+      calls.push(ctx.sessionId);
+    });
+    const ctx = await hooked.connect(newHandshake(publicKey), undefined);
+
+    await hooked.handleEvent(ctx, clickEvent('/pricing', 'button'));
+
+    expect(calls).toEqual([]);
+    hooked.dispose();
+  });
+
+  it('still acknowledges the event when the hook fails', async () => {
+    const hooked = hookedService(() => Promise.reject(new Error('engine down')));
+    const ctx = await hooked.connect(newHandshake(publicKey), undefined);
+
+    expect(await hooked.handleEvent(ctx, pageViewEvent('/pricing'))).toEqual({ ok: true });
+    expect(await hooked.handleEvent(ctx, heartbeatEvent(false))).toEqual({ ok: true });
+    hooked.dispose();
+  });
+});

@@ -110,7 +110,28 @@ export class InterventionRepository {
     return count === 1;
   }
 
-  /** The most recent intervention of a visit, which the engine uses to space messages out. */
+  /** Which rules already fired for a visit, so the engine does not even try them again. */
+  async listFiredRuleIds(workspaceId: string, sessionId: string): Promise<Set<string>> {
+    const rows = await this.prisma.intervention.findMany({
+      where: { workspaceId, sessionId },
+      select: { ruleId: true },
+    });
+    return new Set(rows.map((row) => row.ruleId));
+  }
+
+  /**
+   * The most recent intervention sent to a visitor in ANY of their tabs, which the engine uses to
+   * space messages out, so a visitor with two tabs open is not shown two popups at once.
+   */
+  async findLatestForVisitor(workspaceId: string, visitorId: string): Promise<Intervention | null> {
+    const row = await this.prisma.intervention.findFirst({
+      where: { workspaceId, visitorId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return row ? toIntervention(row) : null;
+  }
+
+  /** The most recent intervention of one visit (one tab). */
   async findLatestForSession(workspaceId: string, sessionId: string): Promise<Intervention | null> {
     const row = await this.prisma.intervention.findFirst({
       where: { workspaceId, sessionId },
